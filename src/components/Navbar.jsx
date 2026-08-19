@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaTicketAlt, FaUser, FaSignOutAlt, FaThLarge } from "react-icons/fa";
+import { FaUser, FaSignOutAlt, FaThLarge, FaBars, FaTimes } from "react-icons/fa";
 import Logo from "./Logo";
 import ThemeSwitcher from "./ThemeSwitcher";
 
@@ -11,6 +11,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -26,10 +27,9 @@ export default function Navbar() {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setDropdownOpen(false);
+    setMobileMenuOpen(false);
     alert("Logged Out! (Design Only)");
   };
-
-
 
   const mockUser = {
     name: "Jaabed hosen",
@@ -44,24 +44,30 @@ export default function Navbar() {
         {/* LOGO */}
         <Logo />
 
-        {/* NAVIGATION LINKS */}
+        {/* DESKTOP NAVIGATION LINKS */}
         <div className="hidden sm:flex items-center gap-8">
           <Link
             href="/"
-            className={`text-sm font-medium transition-colors ${pathname === "/" ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"}`}
+            className={`text-sm font-medium transition-colors ${
+              pathname === "/" ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"
+            }`}
           >
             Home
           </Link>
           <Link
             href="/events"
-            className={`text-sm font-medium transition-colors ${pathname.startsWith("/events") ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"}`}
+            className={`text-sm font-medium transition-colors ${
+              pathname.startsWith("/events") ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"
+            }`}
           >
             Browse Events
           </Link>
           {isLoggedIn && (
             <Link
-              href={"/"}
-              className={`text-sm font-medium transition-colors ${pathname.startsWith("/dashboard") ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"}`}
+              href={`/dashboard/${mockUser.role}`}
+              className={`text-sm font-medium transition-colors ${
+                pathname.startsWith("/dashboard") ? "text-pink-500 font-semibold" : "text-slate-300 hover:text-white"
+              }`}
             >
               Dashboard
             </Link>
@@ -70,13 +76,13 @@ export default function Navbar() {
 
         {/* RIGHT ACTIONS */}
         <div className="flex items-center gap-4">
-
+          <ThemeSwitcher />
 
           {!isLoggedIn && (
-            <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-3">
               <button
                 onClick={() => setIsLoggedIn(true)}
-                className="inline-flex items-center justify-center font-semibold text-xs text-slate-300 hover:text-white h-9 px-4 rounded-xl hover:bg-white/5 transition"
+                className="inline-flex items-center justify-center font-semibold text-xs text-slate-300 hover:text-white h-9 px-4 rounded-xl hover:bg-white/5 transition cursor-pointer"
               >
                 Login
               </button>
@@ -89,6 +95,7 @@ export default function Navbar() {
             </div>
           )}
 
+          {/* USER AVATAR & DROPDOWN (DESKTOP/MOBILE) */}
           {isLoggedIn && (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -104,7 +111,6 @@ export default function Navbar() {
 
               {dropdownOpen && (
                 <div className="absolute right-0 mt-3 w-56 bg-slate-900/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl py-2 z-55 animate-in fade-in slide-in-from-top-2 duration-200">
-                  {/* User info */}
                   <div className="px-4 py-2.5 border-b border-white/5 mb-1.5 cursor-default">
                     <p className="text-[10px] text-pink-400 font-bold uppercase tracking-wider">
                       {mockUser.role} Account
@@ -113,9 +119,8 @@ export default function Navbar() {
                     <p className="text-[11px] text-slate-400 truncate mt-0.5">{mockUser.email}</p>
                   </div>
 
-                  {/* Actions */}
                   <Link
-                    href="/dashboard/organizer"
+                    href={`/dashboard/${mockUser.role}`}
                     onClick={() => setDropdownOpen(false)}
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
                   >
@@ -124,7 +129,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    href={`/dashboard/${mockUser.role}`}
+                    href={`/dashboard/${mockUser.role}/profile`}
                     onClick={() => setDropdownOpen(false)}
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
                   >
@@ -145,8 +150,72 @@ export default function Navbar() {
               )}
             </div>
           )}
+
+          {/* MOBILE MENU TOGGLE BUTTON */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="sm:hidden text-slate-300 hover:text-white p-2 rounded-lg bg-white/5 border border-white/10 outline-none"
+          >
+            {mobileMenuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+          </button>
         </div>
       </div>
+
+      {/* MOBILE MENU DROPDOWN */}
+      {mobileMenuOpen && (
+        <div className="sm:hidden mt-4 pt-4 border-t border-white/5 flex flex-col gap-3">
+          <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`text-sm font-medium py-2 px-3 rounded-lg transition-colors ${
+              pathname === "/" ? "bg-pink-500/10 text-pink-500 font-semibold" : "text-slate-300 hover:bg-white/5"
+            }`}
+          >
+            Home
+          </Link>
+          <Link
+            href="/events"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`text-sm font-medium py-2 px-3 rounded-lg transition-colors ${
+              pathname.startsWith("/events") ? "bg-pink-500/10 text-pink-500 font-semibold" : "text-slate-300 hover:bg-white/5"
+            }`}
+          >
+            Browse Events
+          </Link>
+          {isLoggedIn && (
+            <Link
+              href={`/dashboard/${mockUser.role}`}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`text-sm font-medium py-2 px-3 rounded-lg transition-colors ${
+                pathname.startsWith("/dashboard") ? "bg-pink-500/10 text-pink-500 font-semibold" : "text-slate-300 hover:bg-white/5"
+              }`}
+            >
+              Dashboard
+            </Link>
+          )}
+
+          {!isLoggedIn && (
+            <div className="flex flex-col gap-2 pt-2 border-t border-white/5">
+              <button
+                onClick={() => {
+                  setIsLoggedIn(true);
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full text-center font-semibold text-xs text-slate-300 hover:text-white py-2.5 rounded-xl bg-white/5 border border-white/10"
+              >
+                Login
+              </button>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center font-semibold text-xs bg-gradient-to-r from-pink-500 to-indigo-600 text-white py-2.5 rounded-xl shadow-lg shadow-pink-500/10"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }
